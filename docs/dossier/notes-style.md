@@ -18,8 +18,9 @@ Chacun relit le ticket de l'autre : remarques notées ici, avec la suite donnée
 
 | Ticket relu | Relecteur | Remarque | Suite donnée |
 |---|---|---|---|
-| #95 Composants de style communs | Anthony | À compléter | |
-| #94 Charte, logo, photos | Chloé | À compléter | |
+| #95 Composants de style communs | Anthony | Le composant `message` pose `role="alert"` sur tout avertissement, même affiché dès le chargement : l'avis hors service de E4 interrompt le lecteur d'écran à l'ouverture de la fiche alors que rien ne vient de se produire (RGAA 7.5) | Corrigé (`de8ee84`) : paramètre `role`, mis à `false` pour un avis statique |
+| #95 Composants de style communs | Anthony | La flèche native des listes de choix, collée au bord, mord le contour arrondi | Corrigé (#100, `2b20c55`) : chevron de la charte placé à l'intérieur du champ, sur tous les écrans |
+| #94 Charte, logo, photos | Chloé | Les photos du jeu d'essai sont servies depuis `assets/images/objets` par AssetMapper, qui compile ce dossier et ne permet pas d'y écrire : les photos envoyées depuis E7 ne pourront pas suivre le même chemin | Corrigé dans #106 (`4e82b45`) : toutes les photos servies depuis `public/uploads/objets` par le même service ; la contrainte `ck_objet_image` reste valable |
 
 ## 3. Vérification et captures (#96)
 

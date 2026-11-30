@@ -97,7 +97,12 @@ Le jury interroge chaque candidat seul : chacun doit pouvoir expliquer le travai
 
 **Bloc B (authentification, inscription), relu par Anthony**
 
-- À compléter par Anthony.
+- Contrôleurs fins : `InscriptionController` transmet un DTO déjà validé, la création du compte est dans `InscriptionService` (hachage, email en minuscules, téléphone vide enregistré `NULL`, aucun rôle stocké donc adhérent).
+- Aucune énumération des comptes à la connexion : message générique, compte désactivé signalé seulement après le bon mot de passe (`checkPostAuth`, RG9).
+- Email pris entre la validation et l'enregistrement : l'erreur d'unicité de la base est traduite en `EmailDejaUtiliseException`, affichée sur le champ, jamais en erreur 500.
+- Mot de passe de 12 à 4 096 caractères, limite du hasher de Symfony.
+- Point soulevé et accepté : l'inscription signale un email déjà utilisé et n'a pas de limitation de débit. Gardé pour le MVP (le message aide l'utilisateur, la connexion reste générique), consigné dans la [veille OWASP](../securite/veille-owasp.md) (A07), limiteur sur `/inscription` en évolution.
+- Écart trouvé après la relecture, à J8 : l'aide du mot de passe n'était pas reliée au champ (`aria-describedby`), parce que le thème de formulaire remplace le `form_row` de Symfony. Corrigé dans `c0f088c` (#77), avec `AccessibiliteTest` pour qu'il ne revienne pas.
 
 ## 7. Questions probables à l'entretien
 
