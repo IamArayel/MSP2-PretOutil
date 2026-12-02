@@ -171,6 +171,7 @@ final class ReservationRepositoryIntegrationTest extends KernelTestCase
         $this->reservation($this->adherent, $plusTard, '2026-12-20', '2026-12-22');
 
         $statuts = $this->repository->statutsActifsAuJour([$confirme, $enRetard, $plusTard], $this->jour('2026-12-10'));
+        ksort($statuts); // sans ORDER BY, PostgreSQL rend les lignes dans un ordre quelconque
 
         self::assertSame([
             $confirme->getId() => [StatutReservation::Confirmee],
