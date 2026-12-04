@@ -40,6 +40,7 @@ inscrire() {
     local jeton; jeton=$(page "$1" $B/inscription | champ 'inscription\[_token\]')
     page "$1" -o /dev/null --data-urlencode 'inscription[prenom]=Jeanne' --data-urlencode 'inscription[nom]=Essai' \
         --data-urlencode "inscription[email]=$2" --data-urlencode "inscription[motDePasse]=$MDP" \
+        --data-urlencode 'inscription[accepteCgu]=1' \
         --data-urlencode "inscription[_token]=$jeton" $B/inscription
 }
 jeton_reservation() { page "$1" $B/catalogue/"$2" | champ 'reservation\[_token\]'; }
@@ -51,10 +52,11 @@ reserver() {
         $B/catalogue/"$2"/reserver | sed -E 's# https://localhost# vers #;s/ +$//'
 }
 # Messages de la dernière réponse : erreurs sous les champs et bandeaux (role="alert" ou "status").
+# Le bandeau place une icône <svg> et un <p> avant le texte : l'icône est retirée avant la recherche.
 messages() {
-    sed "s/&#039;/'/g;s/&quot;/\"/g" "$D/reponse.html" | tr -s ' \n' ' ' \
-        | grep -oE 'role="(alert|status)"[^>]*> ?[^<]+|_erreurs" [^>]*> ?<li>[^<]+|Cet objet est hors service[^<]+' \
-        | sed -E 's/role="(alert|status)"[^>]*> ?//;s/.*<li>//;s/ *$//' | paste -sd';' - | sed 's/;/ ; /g'
+    sed "s/&#039;/'/g;s/&quot;/\"/g" "$D/reponse.html" | tr -s ' \n' ' ' | perl -pe 's#<svg\b.*?</svg>##g' \
+        | grep -oE 'role="(alert|status)"[^>]*> *(<p>)? *[^< ][^<]*|_erreurs" [^>]*> ?<li>[^<]+|Cet objet est hors service[^<]+' \
+        | sed -E 's/role="(alert|status)"[^>]*> *(<p>)? *//;s/.*<li>//;s/ *$//' | paste -sd';' - | sed 's/;/ ; /g'
 }
 message_suivant() { page "$1" "$B$2" > "$D/reponse.html"; messages; }
 
@@ -145,10 +147,15 @@ ligne 'RG2 simultané : Léa et Sacha, Vélo J+40 à J+41, au même instant' '30
 # Léa : 3 demandes simultanées sur 3 objets différents, alors qu'il lui reste de la place pour une ou deux
 avant=$(actives gestionnaire@pretoutil.test); places=$((3 - avant))
 attendu=$(for k in 1 2 3; do [ "$k" -le "$places" ] && echo 303 || echo 422; done | paste -sd' ' - | sed 's/ / et /g')
+# Jetons lus d'abord ; les trois envois lisent la session sans réécrire le fichier de cookies
+# (-b sans -c) : sinon une requête peut partir pendant qu'une autre réécrit le fichier, donc
+# sans session, et recevoir un 302 vers /connexion.
+jetons=()
+for o in "$RACLETTE" "$ROBOT" "$BROYEUR"; do jetons+=("$(jeton_reservation g "$o")"); done
 j=$(nb_journal); i=0
 for o in "$RACLETTE" "$ROBOT" "$BROYEUR"; do
-    i=$((i + 1)); jt=$(jeton_reservation g "$o")
-    page g -o /dev/null -w '%{http_code}\n' --data-urlencode "reservation[debut]=$(jour 50)" --data-urlencode "reservation[fin]=$(jour 51)" --data-urlencode "reservation[_token]=$jt" $B/catalogue/"$o"/reserver > "$D/q$i" &
+    i=$((i + 1))
+    curl -sk -b "$D/g" -o /dev/null -w '%{http_code}\n' --data-urlencode "reservation[debut]=$(jour 50)" --data-urlencode "reservation[fin]=$(jour 51)" --data-urlencode "reservation[_token]=${jetons[$((i - 1))]}" $B/catalogue/"$o"/reserver > "$D/q$i" &
 done
 wait
 ligne "RG4 simultané : Léa ($avant actives), 3 objets différents au même instant" "$attendu" "$(sort "$D"/q? | paste -sd' ' - | sed 's/ / et /g')" "Léa : $(actives gestionnaire@pretoutil.test) actives" "$j"
