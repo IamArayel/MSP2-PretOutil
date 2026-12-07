@@ -1,0 +1,53 @@
+@startuml contexte
+' Prêt'Outil : diagramme de contexte (limites du système, acteurs et messages)
+' Régénérer : plantuml -tsvg docs/diagrammes/contexte.puml
+'             puis rsvg-convert -b white -z 1.5 docs/diagrammes/contexte.svg -o docs/diagrammes/contexte.png
+title Prêt'Outil : diagramme de contexte
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultTextAlignment center
+skinparam ArrowColor #334155
+skinparam actorStyle awesome
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #F8FAFC
+}
+skinparam rectangle {
+  BorderColor #0F766E
+  BackgroundColor #F0FDFA
+}
+skinparam legend {
+  BackgroundColor #F1F5F9
+  BorderColor #64748B
+}
+
+left to right direction
+
+actor "Visiteur" as visiteur
+actor "Adhérent" as adherent
+actor "Gestionnaire\n(bénévole)" as gestionnaire
+actor "Administrateur" as admin
+
+rectangle "**Prêt'Outil**\napplication web\n\ncatalogue · réservations\nsorties et retours · comptes\njournal d'audit" as systeme
+
+visiteur --> systeme : critères de recherche (catégorie, période, nom)\ndemande de création de compte
+systeme --> visiteur : catalogue, fiches et disponibilités\ncompte créé ou erreurs de saisie
+
+adherent --> systeme : identifiants\ndemande de réservation (objet, période)\nannulation
+systeme --> adherent : réservation confirmée ou refus motivé (RG1 à RG5)\nliste de ses réservations
+
+systeme <-- gestionnaire : objet (ajout, modification, photo, retrait)\nvalidation de sortie\nretour et état constaté
+gestionnaire <-- systeme : sorties du jour\nretours attendus et en retard\nalerte objet hors service (RG7)
+
+systeme <-- admin : changement de rôle\ndésactivation ou réactivation d'un compte\nfiltre du journal
+admin <-- systeme : liste des comptes\njournal d'audit
+
+legend bottom
+  **Hors du système (MVP)** : paiement et caution, adhésion en ligne, notifications par email ou SMS,
+  gestion de plusieurs associations, export et suppression RGPD automatisés (procédure décrite).
+  Hiérarchie des rôles : chaque acteur dispose aussi des messages de l'acteur précédent.
+endlegend
+
+@enduml
