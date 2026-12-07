@@ -130,6 +130,31 @@ CREATE INDEX idx_reservation_objet ON reservation (objet_id);
 CREATE INDEX idx_reservation_sortie_par ON reservation (sortie_par_id);
 CREATE INDEX idx_reservation_retour_par ON reservation (retour_par_id);
 
+-- Cycle de vie : seules les transitions du cahier des charges sont acceptées.
+-- Confirmée -> En cours (sortie) ou Annulée ; En cours -> Terminée (retour).
+-- Annulée et Terminée sont des états finaux. Une contrainte CHECK ne voit que la
+-- nouvelle ligne : seul un déclencheur compare l'ancien statut et le nouveau.
+CREATE FUNCTION fn_reservation_transition_statut() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT (
+           (OLD.statut = 'confirmee' AND NEW.statut IN ('en_cours', 'annulee'))
+        OR (OLD.statut = 'en_cours' AND NEW.statut = 'terminee')
+    ) THEN
+        RAISE EXCEPTION 'Transition de statut interdite : % vers %', OLD.statut, NEW.statut
+            USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_reservation_transition_statut';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER tg_reservation_transition_statut
+    BEFORE UPDATE OF statut ON reservation
+    FOR EACH ROW
+    WHEN (OLD.statut IS DISTINCT FROM NEW.statut)
+    EXECUTE FUNCTION fn_reservation_transition_statut();
+
 COMMIT;
 
 -- ---------------------------------------------------------------------------
