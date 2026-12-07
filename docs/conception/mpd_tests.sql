@@ -119,6 +119,21 @@ UNION ALL
 SELECT 'Droit INSERT de pretoutil_app sur reservation', 'accepté',
        CASE WHEN has_table_privilege('pretoutil_app', 'reservation', 'INSERT') THEN 'accepté' ELSE 'refusé' END;
 
+-- Transitions de statut (déclencheur tg_reservation_transition_statut)
+INSERT INTO reservation (utilisateur_id, objet_id, date_debut, date_fin, statut)
+    VALUES (1, 2, '2027-05-01', '2027-05-02', 'annulee');
+INSERT INTO reservation (utilisateur_id, objet_id, date_debut, date_fin, statut, sortie_le, sortie_par_id, retour_le, retour_par_id, etat_retour)
+    VALUES (1, 2, '2027-06-01', '2027-06-02', 'terminee', '2027-06-01 09:00', 2, '2027-06-02 18:00', 2, 'bon');
+SELECT pg_temp.essai('Sortie d''une réservation confirmée (confirmée vers en cours)',
+    $q$UPDATE reservation SET statut = 'en_cours', sortie_le = '2026-12-12 09:00', sortie_par_id = 2 WHERE objet_id = 1 AND date_debut = '2026-12-12'$q$,
+    'accepté');
+SELECT pg_temp.essai('Réservation annulée remise en confirmée',
+    $q$UPDATE reservation SET statut = 'confirmee' WHERE objet_id = 2 AND date_debut = '2027-05-01'$q$,
+    'refusé (tg_reservation_transition_statut)');
+SELECT pg_temp.essai('Réservation terminée remise en cours (retour effacé)',
+    $q$UPDATE reservation SET statut = 'en_cours', retour_le = NULL, retour_par_id = NULL, etat_retour = NULL WHERE objet_id = 2 AND date_debut = '2027-06-01'$q$,
+    'refusé (tg_reservation_transition_statut)');
+
 SELECT num AS "n°", cas, attendu, obtenu,
        CASE WHEN attendu = obtenu THEN 'OK' ELSE 'ÉCART' END AS bilan
 FROM resultat ORDER BY num;
