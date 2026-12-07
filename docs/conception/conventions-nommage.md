@@ -39,6 +39,8 @@ Format : `<préfixe>_<table>_<objet>`.
 | `ck_` | Contrainte `CHECK` | `ck_reservation_dates` |
 | `ex_` | Contrainte d'exclusion | `ex_reservation_chevauchement` |
 | `idx_` | Index | `idx_reservation_utilisateur_statut` |
+| `tg_` | Déclencheur (trigger) | `tg_reservation_transition_statut` |
+| `fn_` | Fonction PL/pgSQL appelée par un déclencheur | `fn_reservation_transition_statut` |
 
 Ces noms s'appliquent au script de référence [mpd.sql](mpd.sql) et aux contraintes écrites à la main dans les migrations. Les clés et index générés par Doctrine gardent leurs noms automatiques (`IDX_...`, `FK_...`) : on ne les renomme pas.
 

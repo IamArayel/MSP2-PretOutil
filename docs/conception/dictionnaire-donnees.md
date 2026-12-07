@@ -67,7 +67,7 @@ Emprunt d'un objet par un adhérent, de la réservation au retour.
 | `retour_par_id` | INTEGER | Non | | FK → `utilisateur.id`, RESTRICT | Gestionnaire qui a enregistré le retour | US8 | Indirecte |
 | `etat_retour` | VARCHAR(20) | Non | | `bon`, `abime`, `hors_service` | État constaté au retour ; recopié dans `objet.etat` | US8, RG7 | |
 
-**Contraintes de table** : `ex_reservation_chevauchement` (RG2), `ck_reservation_cycle_de_vie` (statut cohérent avec sortie et retour). Détail dans [mpd.md, section 3](mpd.md#3-contraintes-et-règles-de-gestion).
+**Contraintes de table** : `ex_reservation_chevauchement` (RG2), `ck_reservation_cycle_de_vie` (statut cohérent avec sortie et retour) ; déclencheur `tg_reservation_transition_statut` (transitions de statut autorisées). Détail dans [mpd.md, section 3](mpd.md#3-contraintes-et-règles-de-gestion).
 
 ## 2. MongoDB : collection `audit_log`
 
