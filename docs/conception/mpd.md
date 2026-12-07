@@ -5,7 +5,7 @@ Ticket : [#2 J2-A2 MLD / MPD et contrainte anti-chevauchement](https://github.co
 | Fichier | Rôle |
 |---|---|
 | [mpd.sql](mpd.sql) | Script de création PostgreSQL 16 : tables, contraintes, index, droits |
-| [mpd_tests.sql](mpd_tests.sql) | Jeu d'essai des contraintes PostgreSQL (21 cas) |
+| [mpd_tests.sql](mpd_tests.sql) | Jeu d'essai des contraintes PostgreSQL (24 cas) |
 | [audit_log.mongodb.js](audit_log.mongodb.js) | Collection MongoDB du journal d'audit : validateur, index, rôle |
 | [audit_log_tests.mongodb.js](audit_log_tests.mongodb.js) | Jeu d'essai du validateur MongoDB (8 cas) |
 | [mpd.puml](mpd.puml) | Source du diagramme ci-dessous |
@@ -38,6 +38,7 @@ Règles de passage appliquées : une association (1,1) devient une clé étrang�
 | `ex_reservation_chevauchement` | reservation | **RG2** : deux réservations actives (`confirmee`, `en_cours`) d'un même objet ne se chevauchent pas. Bornes incluses : un objet rendu le 20 n'est pas réservable à partir du 20. |
 | `ck_reservation_dates` | reservation | **RG1** : date de fin postérieure ou égale à la date de début |
 | `ck_reservation_cycle_de_vie` | reservation | Le statut est cohérent avec la sortie et le retour (cycle de vie du cahier des charges, section 6.3) |
+| `tg_reservation_transition_statut` (déclencheur, fonction `fn_reservation_transition_statut`) | reservation | Seules les transitions du cycle de vie sont acceptées : confirmée vers en cours ou annulée, en cours vers terminée ; annulée et terminée sont des états finaux. Une contrainte `CHECK` ne voit que la nouvelle ligne : seul un déclencheur compare l'ancien statut et le nouveau (ajouté le 2026-12-07, migration `Version20261207100000`). |
 | `ck_reservation_sortie` | reservation | Une sortie a toujours une date **et** un gestionnaire (US7, traçabilité) |
 | `ck_reservation_retour` | reservation | Un retour a une date, un gestionnaire **et** un état (US8) |
 | `ck_reservation_retour_apres_sortie` | reservation | Pas de retour sans sortie, ni avant elle |
@@ -108,7 +109,9 @@ Un document par action sensible (RG8) :
 
 Exécuté le 2026-11-23 sur des conteneurs `postgres:16-alpine` et `mongo:8.0`, versions de l'environnement Docker du projet. Un premier passage sur PostgreSQL 17 donnait le même résultat.
 
-### PostgreSQL : 21 cas, 21 conformes
+### PostgreSQL : 24 cas, 24 conformes
+
+Cas 22 à 24 ajoutés le 2026-12-07 avec le déclencheur `tg_reservation_transition_statut`, placés à la fin pour garder la numérotation des cas 1 à 21 ; script complet rejoué le même jour sur `postgres:16-alpine` : 24 cas conformes.
 
 | N° | Cas | Attendu | Obtenu |
 |---|---|---|---|
@@ -133,6 +136,9 @@ Exécuté le 2026-11-23 sur des conteneurs `postgres:16-alpine` et `mongo:8.0`, 
 | 19 | Supprimer un objet déjà réservé | refusé (fk_reservation_objet) | refusé (fk_reservation_objet) |
 | 20 | Droit DELETE de `pretoutil_app` sur reservation | refusé | refusé |
 | 21 | Droit INSERT de `pretoutil_app` sur reservation | accepté | accepté |
+| 22 | Sortie d'une réservation confirmée (confirmée vers en cours) | accepté | accepté |
+| 23 | Réservation annulée remise en confirmée | refusé (tg_reservation_transition_statut) | refusé (tg_reservation_transition_statut) |
+| 24 | Réservation terminée remise en cours (retour effacé) | refusé (tg_reservation_transition_statut) | refusé (tg_reservation_transition_statut) |
 
 ### Écarts constatés au premier passage et corrections
 
