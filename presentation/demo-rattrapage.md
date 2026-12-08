@@ -4,6 +4,8 @@ Huit étapes, dans l'ordre demandé par le jury. Pour chacune : ce qu'il faut af
 
 Chaque bloc de code se copie et se colle tel quel dans le terminal zsh, depuis la racine du projet : aucune valeur à remplacer, aucun commentaire (zsh les refuse par défaut). Les liens vers les fichiers s'ouvrent dans VS Code avec les bonnes lignes sélectionnées. Commandes testées le 2026-12-08.
 
+Raccourcis : [presentation/demo.sh](demo.sh) regroupe ces actions (`presentation/demo.sh` sans argument les liste). Chacune affiche la commande lancée et recalcule l'identifiant de l'objet de démonstration. Elles sont aussi dans le dossier **MSP2** de l'extension VS Code Commands, numérotées par étape.
+
 ---
 
 ## 0. Préparation (avant l'épreuve)
@@ -160,7 +162,7 @@ docker compose exec database psql -U pretoutil -d pretoutil -c "ALTER SYSTEM SET
 Terminal 2, suivre le journal en filtrant la requête de chevauchement :
 
 ```zsh
-docker compose logs -f --since 1s database | grep -A1 "date_debut <="
+docker compose logs -f --since 1s database | grep -A1 'date_fin >= \$5 LIMIT'
 ```
 
 Terminal 1, déclencher la requête :
