@@ -2,7 +2,7 @@
 
 Huit étapes, dans l'ordre demandé par le jury. Pour chacune : ce qu'il faut afficher, les commandes à taper, le résultat attendu et la phrase à dire.
 
-Chaque bloc de code se copie et se colle tel quel dans le terminal zsh, depuis la racine du projet : aucune valeur à remplacer, aucun commentaire (zsh les refuse par défaut). Les blocs `code -g` ouvrent le fichier à la bonne ligne dans VS Code. Commandes testées le 2026-12-08.
+Chaque bloc de code se copie et se colle tel quel dans le terminal zsh, depuis la racine du projet : aucune valeur à remplacer, aucun commentaire (zsh les refuse par défaut). Les liens vers les fichiers s'ouvrent dans VS Code avec les bonnes lignes sélectionnées. Commandes testées le 2026-12-08.
 
 ---
 
@@ -123,40 +123,6 @@ open docs/diagrammes/sequence-reserver.svg docs/diagrammes/architecture.svg
 | 8 | Base PostgreSQL | `\d reservation` (étape 5) | Garantit l'intégrité en dernier recours (`CHECK`, `EXCLUDE`, déclencheur) |
 | 9 | Accès aux données (NoSQL) | [src/Service/AuditLogger.php:36-50](../src/Service/AuditLogger.php#L36-L50) | Écrit l'action dans MongoDB (`audit_log`, RG8) |
 
-Ouvrir les fichiers dans l'ordre du trajet, un bloc par couche :
-
-```zsh
-code -g templates/catalogue/objet.html.twig
-```
-
-```zsh
-code -g config/packages/security.yaml:53
-```
-
-```zsh
-code -g src/Controller/CatalogueController.php:67
-```
-
-```zsh
-code -g src/Form/ReservationType.php src/Dto/ReservationDto.php:17
-```
-
-```zsh
-code -g src/Service/ReservationService.php:58
-```
-
-```zsh
-code -g src/Repository/ReservationRepository.php:270
-```
-
-```zsh
-code -g src/Entity/Reservation.php
-```
-
-```zsh
-code -g src/Service/AuditLogger.php:36
-```
-
 Preuve en base PostgreSQL, juste après l'action :
 
 ```zsh
@@ -181,9 +147,7 @@ Attendu : un document `action: 'RESERVATION_CREEE'`, acteur `adherent@pretoutil.
 
 **Dans le code** : `existeChevauchement()`. Montrer les marqueurs `:objet`, `:debut`, `:fin` et les `setParameter()` : aucune valeur n'est concaténée dans la requête.
 
-```zsh
-code -g src/Repository/ReservationRepository.php:270
-```
+[src/Repository/ReservationRepository.php:270-285](../src/Repository/ReservationRepository.php#L270-L285)
 
 **En direct, côté PostgreSQL** (optionnel, mais très parlant) : on demande temporairement à PostgreSQL d'écrire chaque requête reçue.
 
@@ -244,13 +208,9 @@ Attendu : le même message, code `400`, aucun `SQLSTATE` dans la réponse.
 
 Code qui refuse : la lecture des dates (format exact exigé), puis la mise en forme des erreurs (toujours en JSON générique, sans détail technique) :
 
-```zsh
-code -g src/Controller/Api/DisponibiliteController.php:87
-```
+[src/Controller/Api/DisponibiliteController.php:87-97](../src/Controller/Api/DisponibiliteController.php#L87-L97)
 
-```zsh
-code -g src/EventSubscriber/ApiExceptionSubscriber.php
-```
+[src/EventSubscriber/ApiExceptionSubscriber.php](../src/EventSubscriber/ApiExceptionSubscriber.php)
 
 **4c. Directement en base, avec le compte de l'application** (on contourne toute l'application) :
 
@@ -266,9 +226,7 @@ docker compose exec php bin/console dbal:run-sql "DELETE FROM reservation"
 
 Attendu : `permission denied for table reservation`. Le compte `pretoutil_app` n'a pas le droit de supprimer :
 
-```zsh
-code -g migrations/Version20261123140000.php:39
-```
+[migrations/Version20261123140000.php:39-44](../migrations/Version20261123140000.php#L39-L44)
 
 > Si `$ID` est vide ou faux, l'API répond `{"erreur":"Objet introuvable."}` : l'objet est chargé avant la lecture des dates. Relancer la commande `ID=...` de la préparation.
 
@@ -286,21 +244,97 @@ open docs/conception/mpd.png
 
 Script SQL du MPD :
 
-```zsh
-code -g docs/conception/mpd.sql
-```
+[docs/conception/mpd.sql](../docs/conception/mpd.sql)
 
-Contraintes `CHECK` et `EXCLUDE` (ligne 32 : email en minuscules, ligne 39 : `ck_reservation_dates`, ligne 49 : `EXCLUDE`) :
+Contraintes `CHECK` et `EXCLUDE` :
 
-```zsh
-code -g migrations/Version20261123095233.php:32
-```
+- [Version20261123095233.php:32](../migrations/Version20261123095233.php#L32) : email en minuscules
+- [Version20261123095233.php:39](../migrations/Version20261123095233.php#L39) : `ck_reservation_dates` (celle de l'étape 4c)
+- [Version20261123095233.php:49](../migrations/Version20261123095233.php#L49) : `EXCLUDE` (RG2)
 
 Déclencheur des transitions de statut :
 
+[migrations/Version20261207100000.php:29-50](../migrations/Version20261207100000.php#L29-L50)
+
+### Se connecter à la base
+
+Ouvrir une session `psql` dans le conteneur PostgreSQL, avec le compte propriétaire du schéma (aucun mot de passe demandé : connexion locale au conteneur) :
+
 ```zsh
-code -g migrations/Version20261207100000.php:29
+docker compose exec database psql -U pretoutil -d pretoutil
 ```
+
+L'invite devient `pretoutil=#`. Les commandes ci-dessous se collent à cette invite, une par une. Pour quitter :
+
+```sql
+\q
+```
+
+Variante, avec le compte de l'application (droits minimaux, invite `pretoutil=>`) :
+
+```zsh
+docker compose exec database psql -U pretoutil_app -d pretoutil
+```
+
+### Lister les tables
+
+```sql
+\dt
+```
+
+Attendu : `categorie`, `objet`, `reservation`, `utilisateur`, plus `doctrine_migration_versions`, la table technique où Doctrine note les migrations déjà appliquées (elle ne fait pas partie du MPD).
+
+### Afficher le contenu de chaque table
+
+Pour que les lignes longues restent lisibles (affichage en colonnes si ça tient, sinon une fiche par ligne) :
+
+```sql
+\x auto
+```
+
+```sql
+SELECT * FROM categorie ORDER BY id;
+```
+
+```sql
+SELECT * FROM utilisateur ORDER BY id;
+```
+
+```sql
+SELECT * FROM objet ORDER BY id;
+```
+
+```sql
+SELECT * FROM reservation ORDER BY id;
+```
+
+Attendu avec le jeu d'essai : 6 catégories, 5 comptes, 24 objets, 11 réservations. Si l'affichage remplit l'écran, `q` rend la main.
+
+À pointer dans `utilisateur` : la colonne `mot_de_passe` ne contient que des empreintes bcrypt (`$2y$13$...`), jamais de mot de passe en clair.
+
+Les mêmes commandes, sans ouvrir de session (depuis le terminal zsh) :
+
+```zsh
+docker compose exec database psql -U pretoutil -d pretoutil -c '\dt'
+```
+
+```zsh
+docker compose exec database psql -U pretoutil -d pretoutil -c 'SELECT * FROM categorie ORDER BY id'
+```
+
+```zsh
+docker compose exec database psql -U pretoutil -d pretoutil -c 'SELECT * FROM utilisateur ORDER BY id'
+```
+
+```zsh
+docker compose exec database psql -U pretoutil -d pretoutil -c 'SELECT * FROM objet ORDER BY id'
+```
+
+```zsh
+docker compose exec database psql -U pretoutil -d pretoutil -c 'SELECT * FROM reservation ORDER BY id'
+```
+
+### Structure et contraintes
 
 Dans la base, en direct :
 
@@ -342,9 +376,8 @@ docker compose exec php bin/console doctrine:fixtures:load --no-interaction --em
 
 Fichiers à montrer (6 catégories, 5 comptes, 24 objets, 11 réservations, une par cas à tester) :
 
-```zsh
-code -g src/DataFixtures/JeuDEssaiFixtures.php src/Demo/JeuDEssai.php
-```
+- [src/DataFixtures/JeuDEssaiFixtures.php](../src/DataFixtures/JeuDEssaiFixtures.php)
+- [src/Demo/JeuDEssai.php](../src/Demo/JeuDEssai.php)
 
 Vérification :
 
@@ -362,9 +395,7 @@ scripts/restauration.sh "sauvegardes/$(ls -t sauvegardes | head -1)"
 
 Répondre `o` à la confirmation. Le script vérifie les empreintes SHA-256, puis restaure PostgreSQL dans une seule transaction (en cas d'erreur, rien ne change) et MongoDB.
 
-```zsh
-code -g scripts/restauration.sh
-```
+[scripts/restauration.sh](../scripts/restauration.sh)
 
 Après l'une ou l'autre, **recalculer l'identifiant** (il a changé) :
 
@@ -390,25 +421,16 @@ echo $ID
 open "https://localhost/gestion/sorties-retours" && open "https://localhost/gestion/sorties-retours"
 ```
 
-Code à montrer : `validerSortie()` (transaction, verrou, puis relecture du statut avant d'agir), `verrouiller()` (`SELECT ... FOR UPDATE`), et le contrôleur qui transforme le refus en message, sans erreur 500 :
+Code à montrer :
 
-```zsh
-code -g src/Service/ReservationService.php:156
-```
+- [ReservationService.php:156-188](../src/Service/ReservationService.php#L156-L188) : `validerSortie()`, transaction, verrou, puis relecture du statut avant d'agir
+- [ReservationRepository.php:167-175](../src/Repository/ReservationRepository.php#L167-L175) : `verrouiller()`, `SELECT ... FOR UPDATE` (`LockMode::PESSIMISTIC_WRITE`)
+- [SortiesRetoursController.php:49-65](../src/Controller/SortiesRetoursController.php#L49-L65) : transforme le refus en message, sans erreur 500
 
-```zsh
-code -g src/Repository/ReservationRepository.php:167
-```
+Le même principe protège la réservation :
 
-```zsh
-code -g src/Controller/SortiesRetoursController.php:49
-```
-
-Le même principe protège la réservation : `reserver()` verrouille l'adhérent (quota RG4, ligne 72), et si deux réservations du même objet arrivent en même temps, la contrainte `EXCLUDE` refuse la seconde, traduite en message par `traduireConflit()` (ligne 301) :
-
-```zsh
-code -g src/Service/ReservationService.php:301
-```
+- [ReservationService.php:72-76](../src/Service/ReservationService.php#L72-L76) : `reserver()` verrouille l'adhérent (quota RG4)
+- [ReservationService.php:301-308](../src/Service/ReservationService.php#L301-L308) : si deux réservations du même objet arrivent en même temps, la contrainte `EXCLUDE` refuse la seconde, traduite en message par `traduireConflit()`
 
 Vérification en base, une seule sortie enregistrée :
 
@@ -454,12 +476,75 @@ docker compose exec php bin/phpunit --testdox tests/Controller/SecuriteTest.php
 
 Fichiers à ouvrir si le jury veut voir un test, et la correspondance règles ↔ tests :
 
-```zsh
-code -g tests/Controller/SecuriteTest.php tests/Service/ReservationServiceTest.php
-```
+- [tests/Controller/SecuriteTest.php](../tests/Controller/SecuriteTest.php)
+- [tests/Service/ReservationServiceTest.php](../tests/Service/ReservationServiceTest.php)
 
-```zsh
-code -g docs/tests/correspondance-rg-tests.md
-```
+[docs/tests/correspondance-rg-tests.md](../docs/tests/correspondance-rg-tests.md)
 
 **À dire** : « Les tests d'intégration tournent sur une base à part, `pretoutil_test`, dans une transaction annulée à la fin : ils ne touchent pas aux données de démonstration. »
+
+---
+
+## Extras
+
+### Un test qui échoue
+
+But : montrer qu'un test détecte une régression. On introduit un bug volontaire dans une règle métier, le test échoue, on corrige, il repasse.
+
+Règle visée : RG3, une réservation dure 14 jours au maximum.
+
+- [ReservationService.php:37](../src/Service/ReservationService.php#L37) : la constante `DUREE_MAX_JOURS = 14`
+- [ReservationServiceTest.php:139-160](../tests/Service/ReservationServiceTest.php#L139-L160) : deux cas limites, 14 jours accepté et 15 jours refusé
+
+**1. Le test passe** :
+
+```zsh
+docker compose exec php bin/phpunit --testdox --filter testRG3Duree tests/Service/ReservationServiceTest.php
+```
+
+Attendu : `OK (2 tests, 6 assertions)`.
+
+**2. Introduire le bug** (la durée maximale passe à 15 jours) :
+
+```zsh
+sed -i '' 's/DUREE_MAX_JOURS = 14;/DUREE_MAX_JOURS = 15;/' src/Service/ReservationService.php && git diff src/Service/ReservationService.php
+```
+
+Attendu : le diff montre `- ... = 14;` et `+ ... = 15;`.
+
+**3. Relancer le test** :
+
+```zsh
+docker compose exec php bin/phpunit --testdox --filter testRG3Duree tests/Service/ReservationServiceTest.php
+```
+
+Attendu :
+
+```text
+ ✔ R g 3 duree with 14 jours exactement : accepté
+ ✘ R g 3 duree with 15 jours : refusé
+   ├ Doctrine\DBAL\Connection::beginTransaction(): void was not expected to be called, actually called 1 time.
+   │ /app/src/Service/ReservationService.php:69
+FAILURES!
+Tests: 2, Assertions: 2, Failures: 1.
+```
+
+Lecture du message : une demande de 15 jours aurait dû être refusée **avant** d'ouvrir une transaction. Avec le bug, elle passe le contrôle de durée et le service ouvre une transaction (ligne 69) : le test le détecte et nomme le cas qui casse.
+
+**4. Corriger et vérifier** :
+
+```zsh
+sed -i '' 's/DUREE_MAX_JOURS = 15;/DUREE_MAX_JOURS = 14;/' src/Service/ReservationService.php && git diff --stat src/Service/ReservationService.php
+```
+
+Attendu : aucune sortie (le fichier est revenu à son état d'origine).
+
+```zsh
+docker compose exec php bin/phpunit --testdox --filter testRG3Duree tests/Service/ReservationServiceTest.php
+```
+
+Attendu : `OK (2 tests, 6 assertions)`.
+
+> Ne pas oublier l'étape 4 : sans elle, le bug reste dans le code. `git diff --stat` vide confirme le retour à l'état d'origine.
+
+**À dire** : « Le test fixe la règle aux deux bornes, 14 et 15 jours. Si quelqu'un change la règle par erreur, la suite échoue avant la mise en production, et la CI bloque la pull request. »
