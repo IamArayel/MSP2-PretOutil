@@ -64,14 +64,13 @@ gestionnaire@pretoutil.test
 Maquette de l'**écran E4** (fiche et réservation), puis l'écran réel, connecté en `adherent@pretoutil.test` :
 
 ```zsh
-open docs/maquettes/e4-detail-reservation.png
-```
-
-```zsh
-open "https://localhost/catalogue/$ID"
+open docs/maquettes/e4-detail-reservation.png "https://localhost/catalogue/$ID"
 ```
 
 Montrer les éléments communs : titre et caractéristiques de l'objet, panneau « Réserver cet objet » avec les deux dates, périodes déjà réservées.
+
+<details>
+<summary>Si le jury demande : enchaînement des écrans, autres paires maquette / écran <hr></summary>
 
 Enchaînement des écrans, si question :
 
@@ -101,7 +100,9 @@ open docs/maquettes/e1-connexion.png "https://localhost/connexion"
 open docs/maquettes/e9-journal-audit.png "https://localhost/admin/journal"
 ```
 
-**À dire** : « La maquette a servi de cahier des charges visuel ; le gabarit Twig la reprend, avec les composants communs de la charte. »
+</details>
+
+**À dire** : « *La maquette a servi de cahier des charges visuel ; le gabarit Twig la reprend, avec les composants communs de la charte.* »
 
 ---
 
@@ -143,7 +144,7 @@ docker compose exec mongodb sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNA
 
 Attendu : un document `action: 'RESERVATION_CREEE'`, acteur `adherent@pretoutil.test`, objet et dates dans `details`.
 
-**À dire** : « Chaque couche a un seul rôle et ne parle qu'à la couche du dessous : le contrôleur ne connaît aucune règle, le service ne connaît pas le HTML, seul le repository parle à la base. »
+**À dire** : « *Chaque couche a un seul rôle et ne parle qu'à la couche du dessous : le contrôleur ne connaît aucune règle, le service ne connaît pas le HTML, seul le repository parle à la base.* »
 
 ---
 
@@ -186,7 +187,7 @@ DETAIL:  parameters: $1 = '...', $2 = 'confirmee', $3 = 'en_cours', $4 = '2026-1
 docker compose exec database psql -U pretoutil -d pretoutil -c "ALTER SYSTEM RESET log_statement" -c "SELECT pg_reload_conf()"
 ```
 
-**À dire** : « La requête part avec des marqueurs `$1` à `$5`, les valeurs voyagent à part : une saisie ne peut jamais devenir du SQL. »
+**À dire** : « *La requête part avec des marqueurs `$1` à `$5`, les valeurs voyagent à part : une saisie ne peut jamais devenir du SQL.* »
 
 ---
 
@@ -234,7 +235,7 @@ Attendu : `permission denied for table reservation`. Le compte `pretoutil_app` n
 
 > Si `$ID` est vide ou faux, l'API répond `{"erreur":"Objet introuvable."}` : l'objet est chargé avant la lecture des dates. Relancer la commande `ID=...` de la préparation.
 
-**À dire** : « Le navigateur ne protège rien : JavaScript et attributs HTML se contournent. Trois défenses côté serveur : la validation du format, les requêtes paramétrées, et la base elle-même. »
+**À dire** : « *Le navigateur ne protège rien : JavaScript et attributs HTML peuvent se contourner. Trois défenses côté serveur : la validation du format, les requêtes paramétrées, et la base elle-même.* »
 
 ---
 
@@ -364,7 +365,7 @@ docker compose exec database psql -U pretoutil -d pretoutil -c '\d utilisateur'
 
 `\d reservation` montre 7 `CHECK` et 4 clés étrangères : les 3 autres `CHECK` sont sur `objet` et `utilisateur`, la 5e clé étrangère est `objet.categorie_id`.
 
-**À dire** : « Ce que la base peut garantir, elle le garantit, quel que soit le code qui écrit. »
+**À dire** : « *Ce que la base peut garantir, elle le garantit, quel que soit le code qui écrit.* »
 
 ---
 
@@ -408,7 +409,7 @@ ID=$(docker compose exec -T database psql -U pretoutil -d pretoutil -tAc "SELECT
 echo $ID
 ```
 
-**À dire** : « On repart toujours du même état connu : les tests et la démonstration sont reproductibles. »
+**À dire** : « *On repart toujours du même état connu : les tests et la démonstration sont reproductibles.* »
 
 ---
 
@@ -442,7 +443,7 @@ Vérification en base, une seule sortie enregistrée :
 docker compose exec database psql -U pretoutil -d pretoutil -c "SELECT id, statut, sortie_le FROM reservation WHERE statut = 'en_cours' ORDER BY sortie_le DESC NULLS LAST LIMIT 1"
 ```
 
-**À dire** : « Le second onglet affiche une page périmée. Le serveur ne lui fait pas confiance : il verrouille la ligne, relit son statut réel, et refuse proprement. »
+**À dire** : « *Le second onglet affiche une page périmée. Le serveur ne lui fait pas confiance : il verrouille la ligne, relit son statut réel, et refuse proprement.* »
 
 ---
 
@@ -460,19 +461,19 @@ Attendu : `OK (486 tests, 2171 assertions)`.
 
 Par catégorie, avec les noms des tests lisibles (`--testdox`).
 
-Tests unitaires (règles métier, base simulée), attendu `OK (54 tests, 250 assertions)` :
+**Tests unitaires** (règles métier, base simulée), attendu `OK (54 tests, 250 assertions)` :
 
 ```zsh
 docker compose exec php bin/phpunit --testdox tests/Service
 ```
 
-Droits (Voters), attendu `OK (31 tests, 31 assertions)` :
+**Droits (Voters)**, attendu `OK (31 tests, 31 assertions)` :
 
 ```zsh
 docker compose exec php bin/phpunit --testdox tests/Security
 ```
 
-Sécurité (CSRF, injection SQL et NoSQL, XSS, blocage de connexion), attendu `OK (59 tests, 208 assertions)` :
+**Sécurité (CSRF, injection SQL et NoSQL, XSS, blocage de connexion)**, attendu `OK (59 tests, 208 assertions)` :
 
 ```zsh
 docker compose exec php bin/phpunit --testdox tests/Controller/SecuriteTest.php
@@ -485,7 +486,7 @@ Fichiers à ouvrir si le jury veut voir un test, et la correspondance règles �
 
 [docs/tests/correspondance-rg-tests.md](../docs/tests/correspondance-rg-tests.md)
 
-**À dire** : « Les tests d'intégration tournent sur une base à part, `pretoutil_test`, dans une transaction annulée à la fin : ils ne touchent pas aux données de démonstration. »
+**À dire** : « *Les tests d'intégration tournent sur une base à part, `pretoutil_test`, dans une transaction annulée à la fin : ils ne touchent pas aux données de démonstration.* »
 
 ---
 
@@ -551,4 +552,4 @@ Attendu : `OK (2 tests, 6 assertions)`.
 
 > Ne pas oublier l'étape 4 : sans elle, le bug reste dans le code. `git diff --stat` vide confirme le retour à l'état d'origine.
 
-**À dire** : « Le test fixe la règle aux deux bornes, 14 et 15 jours. Si quelqu'un change la règle par erreur, la suite échoue avant la mise en production, et la CI bloque la pull request. »
+**À dire** : « *Le test fixe la règle aux deux bornes, 14 et 15 jours. Si quelqu'un change la règle par erreur, la suite échoue avant la mise en production, et la CI bloque la pull request.* »
