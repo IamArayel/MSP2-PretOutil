@@ -26,7 +26,7 @@ Toutes les exceptions héritent de `App\Exception\ReservationRefuseeException`. 
 | 5 | RG5 : objet pas hors service | `ObjetNonReservableException` | Cet objet est hors service : il ne peut pas être réservé. |
 | 6 | Objet rendu par l'emprunteur précédent (décision du 2026-11-24) | `ObjetNonReservableException` | Cet objet n'a pas encore été rendu par l'emprunteur précédent... |
 | 7 | RG4 : 3 réservations actives au plus, sous verrou | `QuotaAtteintException` | Vous avez déjà 3 réservations en cours ou à venir : c'est le maximum. |
-| 8 | RG2 : pas de chevauchement (requête) | `PeriodeIndisponibleException` | Cet objet est déjà réservé sur une partie de cette période. Choisissez d'autres dates. |
+| 8 | RG2 : pas de chevauchement (requête) | `PeriodeIndisponibleException` | Cet objet est déjà réservé du JJ/MM/AAAA au JJ/MM/AAAA (dates de la réservation en conflit). Choisissez d'autres dates. |
 | 9 | RG2 en accès simultanés : contrainte `EXCLUDE` (SQLSTATE `23P01`) | `PeriodeIndisponibleException` | Même message |
 | | Annulation d'une réservation qui n'est plus confirmée | `AnnulationImpossibleException` | Cette réservation ne peut plus être annulée. |
 

@@ -76,6 +76,7 @@ final class ReservationServiceIntegrationTest extends KernelTestCase
             self::fail('PeriodeIndisponibleException attendue');
         } catch (PeriodeIndisponibleException $e) {
             self::assertNull($e->getPrevious(), 'Refus par le service, sans erreur SQL');
+            self::assertSame('Cet objet est déjà réservé du 12/12/2026 au 14/12/2026. Choisissez d\'autres dates.', $e->getMessage());
         }
     }
 
@@ -91,9 +92,9 @@ final class ReservationServiceIntegrationTest extends KernelTestCase
 
         $registry = self::getContainer()->get(ManagerRegistry::class);
         $repositoryAveugle = new class($registry) extends ReservationRepository {
-            public function existeChevauchement(Objet $objet, \DateTimeImmutable $debut, \DateTimeImmutable $fin): bool
+            public function trouverChevauchement(Objet $objet, \DateTimeImmutable $debut, \DateTimeImmutable $fin): ?Reservation
             {
-                return false;
+                return null;
             }
         };
 

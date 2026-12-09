@@ -289,8 +289,9 @@ class ReservationService
     /** RG2 : aucune réservation active de l'objet ne chevauche la période. */
     private function verifierChevauchement(Objet $objet, \DateTimeImmutable $debut, \DateTimeImmutable $fin): void
     {
-        if ($this->reservationRepository->existeChevauchement($objet, $debut, $fin)) {
-            throw new PeriodeIndisponibleException();
+        $conflit = $this->reservationRepository->trouverChevauchement($objet, $debut, $fin);
+        if (null !== $conflit) {
+            throw new PeriodeIndisponibleException($conflit->getDateDebut(), $conflit->getDateFin());
         }
     }
 
@@ -301,7 +302,7 @@ class ReservationService
     private function traduireConflit(\Throwable $erreur): \Throwable
     {
         if ($erreur instanceof DriverException && self::VIOLATION_EXCLUSION === $erreur->getSQLState()) {
-            return new PeriodeIndisponibleException($erreur);
+            return new PeriodeIndisponibleException(previous: $erreur);
         }
 
         return $erreur;
