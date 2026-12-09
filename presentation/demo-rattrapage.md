@@ -1,10 +1,6 @@
 # Rattrapage Prêt'Outil : déroulé de la démonstration en direct
 
-Huit étapes, dans l'ordre demandé par le jury. Pour chacune : ce qu'il faut afficher, les commandes à taper, le résultat attendu et la phrase à dire.
-
-Chaque bloc de code se copie et se colle tel quel dans le terminal zsh, depuis la racine du projet : aucune valeur à remplacer, aucun commentaire (zsh les refuse par défaut). Les liens vers les fichiers s'ouvrent dans VS Code avec les bonnes lignes sélectionnées. Commandes testées le 2026-12-08.
-
-Raccourcis : [presentation/demo.sh](demo.sh) regroupe ces actions (`presentation/demo.sh` sans argument les liste). Chacune affiche la commande lancée et recalcule l'identifiant de l'objet de démonstration. Elles sont aussi dans le dossier **MSP2** de l'extension VS Code Commands, numérotées par étape.
+Raccourcis : [presentation/demo.sh](demo.sh) regroupe les différentes actions attendues. Chacune affiche la commande lancée et recalcule l'identifiant de l'objet de démonstration.
 
 ---
 
@@ -41,25 +37,31 @@ ID=$(docker compose exec -T database psql -U pretoutil -d pretoutil -tAc "SELECT
 echo $ID
 ```
 
-> `$ID` se lit, il ne s'écrit pas : `$10722` serait lu par zsh comme `$1` suivi de `0722`. Pour un identifiant écrit en dur, pas de `$`.
-
 À ouvrir à l'avance :
 
-- **Navigateur** : <https://localhost> (certificat accepté), un onglet privé pour le deuxième compte.
+- **Navigateur** : <https://localhost>, un onglet privé pour le deuxième compte.
 - **Terminal** : deux fenêtres (une pour les commandes, une pour les journaux PostgreSQL de l'étape 3).
 
-Comptes de test, mot de passe `PretOutil-Test-2026` :
+## Comptes de test & mot de passe 
+```
+PretOutil-Test-2026
+```
 
-| Compte | Utilisé à l'étape |
-| --- | --- |
-| `adherent@pretoutil.test` | 1 et 2 (réserver) |
-| `gestionnaire@pretoutil.test` | 7 (deux onglets) |
+***ÉTAPES 1 et 2 (réserver)***
+```
+adherent@pretoutil.test
+```
+
+***ÉTAPE 7 (deux onglets)***
+```
+gestionnaire@pretoutil.test
+```
 
 ---
 
 ## 1. Maquette, puis écran réel
 
-Maquette de l'écran E4 (fiche et réservation), puis l'écran réel, connecté en `adherent@pretoutil.test` :
+Maquette de l'**écran E4** (fiche et réservation), puis l'écran réel, connecté en `adherent@pretoutil.test` :
 
 ```zsh
 open docs/maquettes/e4-detail-reservation.png
