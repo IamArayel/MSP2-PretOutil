@@ -103,9 +103,9 @@ open docs/maquettes/e9-journal-audit.png "https://localhost/admin/journal"
 
 ---
 
-## 2. Une action, couche par couche, jusqu'à la base
+## 2. Une action, couche par couche, jusqu'à la base de données
 
-**Action** : sur la fiche de la perceuse, réserver de J+3 à J+5. Résultat : redirection vers « Mes réservations » avec « Réservation confirmée ».
+**Action** : sur la fiche de la perceuse, réserver de J+4 à J+6 (la perceuse est déjà réservée de J+0 à J+3 et de J+7 à J+10). Résultat : redirection vers « Mes réservations » avec « Réservation confirmée ».
 
 Support visuel du trajet :
 
@@ -310,7 +310,7 @@ SELECT * FROM objet ORDER BY id;
 SELECT * FROM reservation ORDER BY id;
 ```
 
-Attendu avec le jeu d'essai : 6 catégories, 5 comptes, 24 objets, 11 réservations. Si l'affichage remplit l'écran, `q` rend la main.
+Attendu avec le jeu d'essai : 6 catégories, 5 comptes, 24 objets, 13 réservations. Si l'affichage remplit l'écran, `q` rend la main.
 
 À pointer dans `utilisateur` : la colonne `mot_de_passe` ne contient que des empreintes bcrypt (`$2y$13$...`), jamais de mot de passe en clair.
 
@@ -376,7 +376,7 @@ docker compose exec php bin/console doctrine:fixtures:load --no-interaction --em
 
 `--em=proprietaire` : le chargement vide les tables, ce que le compte de l'application n'a pas le droit de faire.
 
-Fichiers à montrer (6 catégories, 5 comptes, 24 objets, 11 réservations, une par cas à tester) :
+Fichiers à montrer (6 catégories, 5 comptes, 24 objets, 13 réservations, une par cas à tester) :
 
 - [src/DataFixtures/JeuDEssaiFixtures.php](../src/DataFixtures/JeuDEssaiFixtures.php)
 - [src/Demo/JeuDEssai.php](../src/Demo/JeuDEssai.php)
