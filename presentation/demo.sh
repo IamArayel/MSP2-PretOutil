@@ -66,7 +66,7 @@ journal_sql_on() {
 
 journal_sql_suivre() {
     titre "Requête de chevauchement telle que PostgreSQL la reçoit (Ctrl+C pour arrêter)"
-    lancer "docker compose logs -f --since 1s database | grep -A1 'date_fin >= \\\$5 LIMIT'"
+    lancer "docker compose logs -f --since 1s database | grep -A1 'date_fin >= \\\$5 ORDER BY'"
 }
 
 journal_sql_declencher() {

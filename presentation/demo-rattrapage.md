@@ -149,7 +149,7 @@ Attendu : un document `action: 'RESERVATION_CREEE'`, acteur `adherent@pretoutil.
 
 ## 3. La requête SQL paramétrée
 
-**Dans le code** : `existeChevauchement()`. Montrer les marqueurs `:objet`, `:debut`, `:fin` et les `setParameter()` : aucune valeur n'est concaténée dans la requête.
+**Dans le code** : `trouverChevauchement()`. Montrer les marqueurs `:objet`, `:debut`, `:fin` et les `setParameter()` : aucune valeur n'est concaténée dans la requête.
 
 [src/Repository/ReservationRepository.php:270-285](../src/Repository/ReservationRepository.php#L270-L285)
 
@@ -164,7 +164,7 @@ docker compose exec database psql -U pretoutil -d pretoutil -c "ALTER SYSTEM SET
 Terminal 2, suivre le journal en filtrant la requête de chevauchement :
 
 ```zsh
-docker compose logs -f --since 1s database | grep -A1 'date_fin >= \$5 LIMIT'
+docker compose logs -f --since 1s database | grep -A1 'date_fin >= \$5 ORDER BY'
 ```
 
 Terminal 1, déclencher la requête :
@@ -176,7 +176,7 @@ curl -sk "https://localhost/api/objets/$ID/disponibilites?debut=2026-12-20&fin=2
 Attendu dans le terminal 2 :
 
 ```text
-LOG:  execute <unnamed>: SELECT 1 AS sclr_0 FROM reservation r0_ WHERE r0_.objet_id = $1 AND r0_.statut IN ($2, $3) AND r0_.date_debut <= $4 AND r0_.date_fin >= $5 LIMIT 1
+LOG:  execute <unnamed>: SELECT r0_.id AS id_0, r0_.date_debut AS date_debut_1, ... FROM reservation r0_ WHERE r0_.objet_id = $1 AND r0_.statut IN ($2, $3) AND r0_.date_debut <= $4 AND r0_.date_fin >= $5 ORDER BY r0_.date_debut ASC LIMIT 1
 DETAIL:  parameters: $1 = '...', $2 = 'confirmee', $3 = 'en_cours', $4 = '2026-12-21', $5 = '2026-12-20'
 ```
 
@@ -434,7 +434,7 @@ Code à montrer :
 Le même principe protège la réservation :
 
 - [ReservationService.php:72-76](../src/Service/ReservationService.php#L72-L76) : `reserver()` verrouille l'adhérent (quota RG4)
-- [ReservationService.php:301-308](../src/Service/ReservationService.php#L301-L308) : si deux réservations du même objet arrivent en même temps, la contrainte `EXCLUDE` refuse la seconde, traduite en message par `traduireConflit()`
+- [ReservationService.php:302-309](../src/Service/ReservationService.php#L302-L309) : si deux réservations du même objet arrivent en même temps, la contrainte `EXCLUDE` refuse la seconde, traduite en message par `traduireConflit()`
 
 Vérification en base, une seule sortie enregistrée :
 
