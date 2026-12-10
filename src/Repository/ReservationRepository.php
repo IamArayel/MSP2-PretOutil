@@ -264,17 +264,17 @@ class ReservationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Vrai si une réservation active de l'objet chevauche la période (RG2).
+     * Première réservation active de l'objet qui chevauche la période (RG2), ou null.
      * Bornes incluses, comme la contrainte ex_reservation_chevauchement.
      */
-    public function existeChevauchement(Objet $objet, \DateTimeImmutable $debut, \DateTimeImmutable $fin): bool
+    public function trouverChevauchement(Objet $objet, \DateTimeImmutable $debut, \DateTimeImmutable $fin): ?Reservation
     {
-        return null !== $this->createQueryBuilder('r')
-            ->select('1')
+        return $this->createQueryBuilder('r')
             ->where('r.objet = :objet')
             ->andWhere('r.statut IN (:statutsActifs)')
             ->andWhere('r.dateDebut <= :fin')
             ->andWhere('r.dateFin >= :debut')
+            ->orderBy('r.dateDebut', 'ASC')
             ->setParameter('objet', $objet)
             ->setParameter('statutsActifs', $this->valeursActives(), ArrayParameterType::STRING)
             ->setParameter('debut', $debut, Types::DATE_IMMUTABLE)

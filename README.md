@@ -629,7 +629,7 @@ Internet ──HTTPS──> Traefik (Dokploy, certificat Let's Encrypt)
 bin/console app:demo:initialiser
 ```
 
-La commande charge le même jeu d'essai que les fixtures ([`src/Demo/JeuDEssai.php`](src/Demo/JeuDEssai.php)) : 6 catégories, 5 comptes, 24 objets dont 14 avec photo, 11 réservations. Les comptes (`admin@pretoutil.test`, `gestionnaire@pretoutil.test`, etc.) ont le mot de passe secret de `DEMO_MOT_DE_PASSE`, jamais celui du dépôt. Elle refuse d'écrire si un compte existe déjà : impossible de mélanger la démonstration à de vraies données. Les fixtures, elles, ne sont pas dans l'image de production (dépendance de développement) et videraient la base.
+La commande charge le même jeu d'essai que les fixtures ([`src/Demo/JeuDEssai.php`](src/Demo/JeuDEssai.php)) : 6 catégories, 5 comptes, 24 objets dont 14 avec photo, 13 réservations. Les comptes (`admin@pretoutil.test`, `gestionnaire@pretoutil.test`, etc.) ont le mot de passe secret de `DEMO_MOT_DE_PASSE`, jamais celui du dépôt. Elle refuse d'écrire si un compte existe déjà : impossible de mélanger la démonstration à de vraies données. Les fixtures, elles, ne sont pas dans l'image de production (dépendance de développement) et videraient la base.
 
 **Mise à jour** : fusionner dans `main`, puis *Deploy* dans Dokploy (ou déploiement automatique sur push, onglet *General*). **Retour arrière** : redéployer un commit ou un tag précédent. Les volumes ne sont pas touchés.
 

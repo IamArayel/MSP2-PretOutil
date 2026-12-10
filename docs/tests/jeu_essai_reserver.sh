@@ -98,7 +98,7 @@ ligne 'RG1 : Jeanne, Brouette J-1 à J+2 (début passé)' '422, message RG1' "$r
 j=$(nb_journal); r="$(reserver j "$ESCABEAU" "$(jour 20)" "$(jour 34)"), $(messages)"
 ligne 'RG3 : Jeanne, Escabeau J+20 à J+34 (15 jours)' '422, « Une réservation dure 14 jours au maximum. »' "$r" "Jeanne : $(actives $NOUVEL_ADHERENT) active" "$j"
 j=$(nb_journal); r="$(reserver j "$TENTE" "$(jour 8)" "$(jour 10)"), $(messages)"
-ligne 'RG2 : Jeanne, Tente J+8 à J+10 (Camille a J+7 à J+9)' '422, « Cet objet est déjà réservé sur une partie de cette période… »' "$r" "Tente : $(sur_objet "$TENTE") active" "$j"
+ligne 'RG2 : Jeanne, Tente J+8 à J+10 (Camille a J+7 à J+9)' '422, « Cet objet est déjà réservé du (J+7) au (J+9)… »' "$r" "Tente : $(sur_objet "$TENTE") active" "$j"
 j=$(nb_journal); r="$(reserver j "$TENTE" "$(jour 9)" "$(jour 11)"), $(messages)"
 ligne 'RG2, borne : Jeanne, Tente J+9 à J+11 (début le jour de fin de Camille)' '422, message RG2' "$r" "Tente : $(sur_objet "$TENTE") active" "$j"
 j=$(nb_journal); r="$(reserver j "$MEULEUSE" "$(jour 30)" "$(jour 31)" "$(jeton_reservation j "$BROUETTE")"), $(messages)"

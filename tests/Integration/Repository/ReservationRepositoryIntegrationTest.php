@@ -209,7 +209,7 @@ final class ReservationRepositoryIntegrationTest extends KernelTestCase
 
     private function chevauche(Objet $objet, string $debut, string $fin): bool
     {
-        return $this->repository->existeChevauchement($objet, $this->jour($debut), $this->jour($fin));
+        return null !== $this->repository->trouverChevauchement($objet, $this->jour($debut), $this->jour($fin));
     }
 
     /**

@@ -15,3 +15,4 @@ composer.lock text eol=lf merge=ours
 
 *.ico binary
 *.png binary
+presentation/assets/** filter=lfs diff=lfs merge=lfs -text

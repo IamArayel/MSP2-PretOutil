@@ -82,7 +82,7 @@ final class ReservationServiceTest extends TestCase
     public function testReservationValideEnregistreeEtJournalisee(): void
     {
         $this->repository->method('compterActives')->willReturn(0);
-        $this->repository->method('existeChevauchement')->willReturn(false);
+        $this->repository->method('trouverChevauchement')->willReturn(null);
 
         $this->connexion->expects(self::once())->method('beginTransaction');
         $this->connexion->expects(self::once())->method('commit');
@@ -199,7 +199,7 @@ final class ReservationServiceTest extends TestCase
     public function testRG4TroisiemeReservationAcceptee(): void
     {
         $this->repository->method('compterActives')->willReturn(2);
-        $this->repository->method('existeChevauchement')->willReturn(false);
+        $this->repository->method('trouverChevauchement')->willReturn(null);
 
         $reservation = $this->service->reserver($this->adherent, $this->objet(), $this->jour('2026-12-12'), $this->jour('2026-12-13'));
 
@@ -209,7 +209,7 @@ final class ReservationServiceTest extends TestCase
     public function testRG4QuatriemeReservationRefusee(): void
     {
         $this->repository->method('compterActives')->willReturn(3);
-        $this->repository->expects(self::never())->method('existeChevauchement');
+        $this->repository->expects(self::never())->method('trouverChevauchement');
         $this->refusDansTransaction();
 
         $this->expectException(QuotaAtteintException::class);
@@ -229,7 +229,7 @@ final class ReservationServiceTest extends TestCase
 
             return 0;
         });
-        $this->repository->method('existeChevauchement')->willReturn(false);
+        $this->repository->method('trouverChevauchement')->willReturn(null);
         $this->connexion->method('beginTransaction')->willReturnCallback(static function () use (&$ordre): void {
             $ordre[] = 'transaction';
         });
@@ -247,10 +247,12 @@ final class ReservationServiceTest extends TestCase
     public function testRG2PeriodeDejaReservee(): void
     {
         $this->repository->method('compterActives')->willReturn(0);
-        $this->repository->method('existeChevauchement')->willReturn(true);
+        $conflit = new Reservation($this->adherent, $this->objet(), $this->jour('2026-12-11'), $this->jour('2026-12-13'));
+        $this->repository->method('trouverChevauchement')->willReturn($conflit);
         $this->refusDansTransaction();
 
         $this->expectException(PeriodeIndisponibleException::class);
+        $this->expectExceptionMessage('Cet objet est déjà réservé du 11/12/2026 au 13/12/2026. Choisissez d\'autres dates.');
 
         $this->service->reserver($this->adherent, $this->objet(), $this->jour('2026-12-12'), $this->jour('2026-12-13'));
     }
@@ -469,7 +471,7 @@ final class ReservationServiceTest extends TestCase
     {
         $this->repository->method('existeRetourEnRetard')->willReturn(false);
         $this->repository->method('compterActives')->willReturn(0);
-        $this->repository->method('existeChevauchement')->willReturn(false);
+        $this->repository->method('trouverChevauchement')->willReturn(null);
     }
 
     /** RG1 et RG3 sont vérifiées avant d'ouvrir la transaction : rien n'est écrit ni journalisé. */

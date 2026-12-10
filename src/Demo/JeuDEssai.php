@@ -79,7 +79,9 @@ final class JeuDEssai
      *
      * - le compte « quota » a 3 réservations actives : une 4e doit être refusée (RG4) ;
      * - une sortie est à valider aujourd'hui et un retour est en retard (écran E6) ;
-     * - les retours « abîmé » et « hors service » expliquent l'état des objets concernés (RG7).
+     * - les retours « abîmé » et « hors service » expliquent l'état des objets concernés (RG7) ;
+     * - la perceuse a deux indisponibilités, comme sur la maquette E4 : une période qui les
+     *   chevauche est refusée avec leurs dates (RG2) ; J+4 à J+6 reste libre pour la démonstration.
      */
     public const array RESERVATIONS = [
         ['adherent', 'tente', 7, 9, StatutReservation::Confirmee, null],
@@ -92,6 +94,8 @@ final class JeuDEssai
         ['adherent-quota', 'taille-haie', 10, 12, StatutReservation::Confirmee, null],
         ['adherent-quota', 'raquettes', -1, 2, StatutReservation::EnCours, null],
         ['gestionnaire', 'enceinte', 0, 2, StatutReservation::Confirmee, null],
+        ['gestionnaire', 'perceuse', 0, 3, StatutReservation::Confirmee, null],
+        ['administrateur', 'perceuse', 7, 10, StatutReservation::Confirmee, null],
         ['administrateur', 'glaciere', -5, -1, StatutReservation::EnCours, null],
     ];
 }

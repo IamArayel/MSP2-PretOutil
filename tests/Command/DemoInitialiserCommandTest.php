@@ -47,14 +47,14 @@ final class DemoInitialiserCommandTest extends KernelTestCase
         $commande = $this->commande(self::MOT_DE_PASSE_SECRET);
 
         self::assertSame(Command::SUCCESS, $commande->execute([]));
-        self::assertStringContainsString('6 catégories, 5 comptes, 24 objets (14 photos), 11 réservations', preg_replace('/\s+/', ' ', $commande->getDisplay()));
+        self::assertStringContainsString('6 catégories, 5 comptes, 24 objets (14 photos), 13 réservations', preg_replace('/\s+/', ' ', $commande->getDisplay()));
 
         $compter = fn (string $table, string $colonne = '*'): int => (int) $this->connexion->fetchOne(\sprintf('SELECT count(%s) FROM %s', $colonne, $table));
         self::assertSame(6, $compter('categorie'));
         self::assertSame(5, $compter('utilisateur'));
         self::assertSame(24, $compter('objet'));
         self::assertSame(14, $compter('objet', 'image'), 'Photos enregistrées');
-        self::assertSame(11, $compter('reservation'));
+        self::assertSame(13, $compter('reservation'));
 
         $admin = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Utilisateur::class)->findOneBy(['email' => 'admin@pretoutil.test']);
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);

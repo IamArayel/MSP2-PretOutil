@@ -34,7 +34,7 @@ Accès public, comme le catalogue : aucune authentification, aucun jeton CSRF (a
         "debut": "2026-12-02",
         "fin": "2026-12-04",
         "disponible": false,
-        "motif": "Cet objet est déjà réservé sur une partie de cette période. Choisissez d'autres dates."
+        "motif": "Cet objet est déjà réservé du 01/12/2026 au 03/12/2026. Choisissez d'autres dates."
     }
 }
 ```

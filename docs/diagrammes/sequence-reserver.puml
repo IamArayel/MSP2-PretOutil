@@ -91,17 +91,17 @@ else formulaire valide
     C --> A : 422, E4 : « 3 réservations actives maximum »
   end
 
-  S -> R : existeChevauchement(objet, debut, fin)
+  S -> R : trouverChevauchement(objet, debut, fin)
   activate R
-  R -> PG : SELECT 1 FROM reservation WHERE objet_id = :objet\nAND statut IN ('confirmee', 'en_cours')\nAND date_debut <= :fin AND date_fin >= :debut (bornes incluses)
+  R -> PG : SELECT * FROM reservation WHERE objet_id = :objet\nAND statut IN ('confirmee', 'en_cours')\nAND date_debut <= :fin AND date_fin >= :debut (bornes incluses)\nORDER BY date_debut LIMIT 1
   PG --> R : résultat
-  R --> S : vrai / faux
+  R --> S : réservation en conflit / null
   deactivate R
 
   break période déjà réservée (RG2)
     S -> PG : ROLLBACK
-    S --> C : PeriodeIndisponibleException
-    C --> A : 422, E4 : « Objet déjà réservé sur cette période »
+    S --> C : PeriodeIndisponibleException(debut, fin du conflit)
+    C --> A : 422, E4 : « Objet déjà réservé du JJ/MM/AAAA au JJ/MM/AAAA »
   end
 
   S -> PG : INSERT INTO reservation (statut = 'confirmee', ...)\net derniere_activite_le de l'adhérent (flush Doctrine)
