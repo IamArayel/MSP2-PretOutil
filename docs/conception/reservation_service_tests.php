@@ -45,7 +45,7 @@ $essai('RG2 : période qui commence le lendemain de la fin (Tente, J+10)', 'acce
 // Accès simultanés : un repository qui ne voit pas le chevauchement, comme si une autre requête
 // avait inséré sa réservation entre la vérification et l'INSERT. La contrainte EXCLUDE doit refuser.
 $aveugle = new class($doctrine) extends App\Repository\ReservationRepository {
-    public function existeChevauchement(App\Entity\Objet $objet, DateTimeImmutable $debut, DateTimeImmutable $fin): bool { return false; }
+    public function trouverChevauchement(App\Entity\Objet $objet, DateTimeImmutable $debut, DateTimeImmutable $fin): ?App\Entity\Reservation { return null; }
 };
 $serviceAveugle = new App\Service\ReservationService($em, $aveugle, $audit, $horloge);
 $essai('RG2 en accès simultanés : contrainte EXCLUDE (23P01)', 'PeriodeIndisponibleException', fn() => $serviceAveugle->reserver($lea, $objet('Tente 4 places'), $j(8), $j(9)));
